@@ -12,7 +12,9 @@ function voice(level) { // one gas engine (thumpy single) and one electric motor
   const g2 = gain(0, out), m1 = osc('triangle', 200, gain(0.32, g2)), m2 = osc('sine', 400, gain(0.2, g2)), m3 = osc('sawtooth', 800, filt('lowpass', 1500, 2, gain(0.05, g2))), hum = osc('sine', 60, gain(0.3, g2));
   return { set(ev, sp, load, vol, boost) { const t = AC.currentTime, q = 0.05, u = clamp(sp, 0, 1.6), v = vol * level; out.gain.setTargetAtTime(v, t, q); g1.gain.setTargetAtTime(ev ? 0 : 0.2 + 0.16 * load + u * 0.05, t, q); g2.gain.setTargetAtTime(ev ? 0.04 + 0.2 * Math.min(1, u) + 0.09 * load : 0, t, q); const f = 13 + u * 46 + load * 7 + (boost ? 12 : 0); a.frequency.setTargetAtTime(f, t, q); b.frequency.setTargetAtTime(f * 1.003, t, q); lp.frequency.setTargetAtTime(320 + u * 1100 + load * 700, t, q); const e = 120 + u * 620 + (boost ? 160 : 0); m1.frequency.setTargetAtTime(e, t, q); m2.frequency.setTargetAtTime(e * 2.02, t, q); m3.frequency.setTargetAtTime(e * 3.98, t, q); hum.frequency.setTargetAtTime(50 + u * 30, t, q); } };
 }
+const wake = () => { if (AC && !muted && !document.hidden && AC.state !== 'running') AC.resume().catch(() => { /* needs a tap: the listeners below try again */ }); };
 export function init() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older browsers */ } // iPhone: play even with the ring switch on silent
   if (AC) { if (AC.state !== 'running') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   const c = AC.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; c.connect(AC.destination); MS = gain(muted ? 0 : 0.9, c); FX = gain(1, MS); MU = gain(musicOn ? 0.5 : 0, MS);
@@ -22,7 +24,9 @@ export function init() {
 export const ready = () => !!AC;
 export function setMuted(m) { muted = m; if (MS) MS.gain.setTargetAtTime(m || document.hidden ? 0 : 0.9, AC.currentTime, 0.04); }
 export function setMusic(on) { musicOn = on; if (MU) MU.gain.setTargetAtTime(on ? 0.5 : 0, AC.currentTime, 0.1); }
-document.addEventListener('visibilitychange', () => setMuted(muted));
+document.addEventListener('visibilitychange', () => { setMuted(muted); wake(); });
+// phones suspend audio after a call, a lock or another app's sound; the next touch or key brings it back
+for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, wake, { capture: true, passive: true });
 export function engine(s) { if (!AC) return; const t = AC.currentTime; eng.set(s.ev, s.u, s.load, s.on, s.boost); riv.set(s.rev, s.ru, 0.6, s.rv); skid.gain.setTargetAtTime(s.skid, t, 0.05); wind.gain.setTargetAtTime(s.wind, t, 0.1); }
 
 function burst(type, f0, f1, q, dur, vol, at = 0) { if (!AC) return; const t = AC.currentTime + at, n = AC.createBufferSource(); n.buffer = NB; const f = filt(type, f0, q), g = gain(0, FX); n.connect(f); f.connect(g); f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); n.start(t, Math.random()); n.stop(t + dur + 0.02); }
