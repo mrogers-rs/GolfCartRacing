@@ -257,5 +257,6 @@ export function buildTrack(L) {
   const bridgeAt = s => { s = wrapS(s); for (const g of bridges) if (s > g.a && s < g.b) return g; return null; };
   const waterAt = (x, z) => { const w = fld(F.water, x, z); if (w < 0) { const q = wid[Math.round(z - gz) * MW + Math.round(x - gx)]; return waters[q]?.level ?? null; } return T.sea && Hg(x, z) < -0.2 ? 0 : null; };
   const ground = (x, z, d) => { if (Math.abs(d) < RW) return 'road'; if (fld(F.bunk, x, z) < 0) return 'sand'; if (fld(F.green, x, z) < 0) return 'green'; if (fld(F.fair, x, z) < 0 || fld(F.tee, x, z) < 0) return 'fair'; return 'rough'; };
+  if (T.sea) for (let i = greens.length; i--;) if (Hg(greens[i].x, greens[i].z) < 0.8) greens.splice(i, 1); // the coast is cut after the holes are laid out: no flags in the sea
   return { L, T, RW, loop, len, n, N, PRE, X, Z, Y, TH, K, KA, GP, kicks, leaps, bridges, gaps, pads, items, greens, tees, houses, club, trees, waters, F, wid, MW, MH, gx, gz, C, GW, GH, HY, nd, ni, cdist, rdist, base, fld, smp, at, proj, wi, wrapS, Hg, H: surf, gapAt, bridgeAt, waterAt, ground, inside };
 }
