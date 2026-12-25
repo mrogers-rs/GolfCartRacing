@@ -1,0 +1,14 @@
+/* Checks the score service against the game's own formula, using Node's built-in SQLite in place of D1. */
+import assert from 'assert'; import { readFileSync } from 'fs'; import { DatabaseSync } from 'node:sqlite';
+import * as api from '../functions/api/scores.js'; import { COURSE_LEN } from '../shared/course-lengths.js'; import { lengths } from './make-course-lengths.mjs'; import { scoreOf } from '../public/js/sim.js';
+assert.deepEqual(COURSE_LEN, lengths(), 'shared/course-lengths.js is stale: run node tools/make-course-lengths.mjs');
+const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
+const DB = { prepare(sql) { let a = []; const s = { bind(...v) { a = v; return s; }, run: () => db.prepare(sql).run(...(/\?\d/.test(sql) ? [Object.fromEntries(a.map((v, i) => ['?' + (i + 1), v]))] : a)), all: async () => ({ results: db.prepare(sql).all(...a) }), first: async c => { const r = db.prepare(sql).get(...(/\?\d/.test(sql) ? [Object.fromEntries(a.map((v, i) => ['?' + (i + 1), v]))] : a)); return r && c ? r[c] : r; } }; return s; }, batch: async l => l.map(s => s.run()) };
+const post = (b, ip = '1') => api.onRequestPost({ request: new Request('https://x/api/scores', { method: 'POST', body: JSON.stringify(b), headers: { 'cf-connecting-ip': ip } }), env: { DB } }), top = async l => (await (await api.onRequestGet({ request: new Request('https://x/api/scores?level=' + l), env: { DB } })).json()).rows;
+const P = 'a'.repeat(32), Q = 'b'.repeat(32), r = { player: P, name: 'Mike', level: 3, time: 110, place: 1, air: 4, clean: true, cart: 'fairway' };
+for (const level of [1, 4, 32]) for (const place of [1, 8]) { const par = COURSE_LEN[level - 1] / 25, o = { level, place, time: par * 1.05, air: 5.4, clean: level === 1 }; assert.equal(api.scoreOf(o), scoreOf({ ...o, par }).total); }
+let j = await (await post(r)).json(); assert.ok(j.ok && j.rank === 1); await post({ ...r, place: 5 }); assert.equal((await top(3))[0].score, j.score, 'a worse run must not replace the best');
+await post({ ...r, player: Q, name: 'Zoë <b>', place: 2 }); assert.deepEqual((await top(3)).map(x => x.name), ['Mike', 'Zoë b']); await post({ ...r, player: Q, name: 'Zoë', level: 4, time: 60 }); assert.equal((await top('all'))[0].name, 'Zoë'); assert.ok(!JSON.stringify(await top('all')).includes('bbbb'));
+for (const b of [{ ...r, time: 5 }, { ...r, level: 33 }, { ...r, place: 0 }, { ...r, player: 'x' }, { ...r, air: 500 }, null]) assert.equal((await post(b)).status, 400);
+let last; for (let i = 0; i < 45; i++) last = await post(r, '9'); assert.equal(last.status, 429); assert.equal(api.cleanName('  f.u.c.k '), 'Golfer'); assert.equal((await api.onRequestGet({ request: new Request('https://x/api/scores'), env: {} })).status, 503);
+console.log('score service passes');

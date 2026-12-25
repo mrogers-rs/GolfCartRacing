@@ -1,0 +1,9 @@
+{
+  "name": "golf-cart-racing",
+  "private": true,
+  "type": "module",
+  "description": "3D golf cart racer. Static site in public/, high scores in functions/ (Cloudflare Pages + D1).",
+  "scripts": {
+    "test": "tools/check-all.sh && node tools/check-scores.mjs"
+  }
+}

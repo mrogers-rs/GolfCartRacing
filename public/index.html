@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="mikerosoft-save.js" data-game="golf-cart-racing"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2f8f4e">
+<meta name="description" content="Race golf carts through 32 imaginary golf courses. Mind the golfers.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Golf Cart Racing</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body data-mode="load">
+<canvas id="view" aria-label="Golf Cart Racing"></canvas>
+<canvas id="lines" aria-hidden="true"></canvas>
+
+<div id="hud" class="race">
+  <div class="tl"><div id="place" class="big">8<sup>th</sup></div><div id="lap"></div></div>
+  <div class="tc"><div id="time">0:00.0</div><div class="bar"><i id="prog"></i></div></div>
+  <div class="tr"><button id="pause" class="ico" aria-label="Pause">II</button><canvas id="map" width="220" height="220" aria-hidden="true"></canvas></div>
+  <div id="spd"><b>0</b><span>mph</span></div>
+</div>
+<div id="keys" class="race">← → steer · Space gas · Shift brake · E boost<br>↑ ↓ also gas and brake, and tip the nose in the air</div>
+<div id="ctrl" class="race">
+  <div id="pad" aria-label="Steering: put your thumb down anywhere here and slide left or right"><i>◀</i><div id="knob"></div><i>▶</i><span>Slide to steer</span></div>
+  <div class="pedals"><button id="boost" class="pedal" aria-label="Use boost"><svg id="bico" viewBox="0 0 48 48" aria-hidden="true"></svg><em id="bnum"></em></button><div class="pcol"><button id="brk" class="pedal">Brake</button><button id="gas" class="pedal">Gas</button></div></div>
+</div>
+<div id="pop" aria-live="polite"></div>
+<div id="note" class="race" role="status"></div>
+
+<section id="menu" aria-label="Clubhouse">
+  <header><h1>Golf Cart<br><b>Racing</b></h1><div class="opts"><button id="msound" class="ico" aria-label="Sound"></button><button id="mset" class="ico" aria-label="Settings">⚙</button></div></header>
+  <div class="card">
+    <div id="cups" role="tablist" aria-label="Cups"></div>
+    <div id="courses"></div>
+    <p id="cdesc"></p>
+    <div class="garage"><button class="arr" id="cprev" aria-label="Previous cart">‹</button><div class="gc"><div><b id="cname"></b> <span id="ctype"></span></div><p id="cblurb"></p><div id="cstats"></div></div><button class="arr" id="cnext" aria-label="Next cart">›</button></div>
+    <div class="row"><button id="scores" class="btn alt">High scores</button><button id="go" class="btn">Race</button></div>
+  </div>
+  <a class="ms-home" href="https://mikerosoftgames.pages.dev/#golf-cart-racing" aria-label="Return to MikeroSoft Games" title="Return to MikeroSoft Games"><img src="mikerosoft-home.svg" alt=""></a>
+</section>
+
+<div id="over" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="ask" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="askh"><h1>Golf Cart<br><b>Racing</b></h1><h2 id="askh">Play with sound?</h2><p>Engines, a clubhouse band and some very surprised golfers.</p><div class="row"><button id="snd0" class="btn alt">No sound</button><button id="snd1" class="btn">Sound on</button></div></div></div>
+<div id="load"><div><svg viewBox="0 0 64 64" width="72" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#fff"/><g fill="#d5dde2"><circle cx="25" cy="25" r="2.4"/><circle cx="34" cy="22" r="2.4"/><circle cx="41" cy="30" r="2.4"/><circle cx="30" cy="33" r="2.4"/><circle cx="38" cy="40" r="2.4"/><circle cx="26" cy="42" r="2.4"/></g></svg><p id="loadt">Mowing the greens…</p></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
