@@ -23,7 +23,7 @@ export function createSim(T, cart, opts = {}) {
   for (const t of T.trees) { const k = hk(t.x - T.gx, t.z - T.gz); if (!hash.has(k)) hash.set(k, []); hash.get(k).push(t); }
   const boxes = T.houses.map(h => ({ ...h, a: 5.6, b: 4.4 })).concat([{ ...T.club, a: 13.5, b: 6.5 }]);
   const S = { T, L, tk, riv, golfers, items, pads, ev, total, mode: 'grid', time: 0, clock: 0, cnt: 3.2, place: 8, finPlace: 0, air: 0, bonks: 0, order: [], assist: true };
-  const pace = 0.86 + 0.137 * (L.ai - 0.7) / 0.285; // rival speed: gentle in cup 1, flat out in cup 8
+  const pace = 0.873 + 0.127 * (L.ai - 0.7) / 0.285; // rival speed: gentle in cup 1, flat out in cup 8
   let lastCnt = 4;
 
   const place0 = (o, s, d) => { const [x, z, p] = T.at(s, d); Object.assign(o, { x, z, h: p.h, y: T.H(x, z), vy: 0, air: 0, pg: 0, rz: 0, dv: 0, dvv: 0 }); o.gh0 = o.y; o.si = T.wi(Math.round(T.wrapS(s)) + T.PRE); };
